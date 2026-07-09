@@ -8,12 +8,13 @@ class MongoDBManager:
     @classmethod
     def connect(cls):
         if cls.client is None:
-            # We add uuidRepresentation="standard" as recommended by modern motor/pymongo
             cls.client = AsyncIOMotorClient(settings.mongo_uri, uuidRepresentation="standard")
-            cls.db = cls.client.get_default_database()
-            if cls.db.name is None:
-                cls.db = cls.client["crag_db"]
-            print("Connected to MongoDB Atlas.")
+            from pymongo.errors import ConfigurationError
+            try:
+                cls.db = cls.client.get_default_database()
+            except ConfigurationError:
+                cls.db = cls.client["agentic_rag_db"]
+            print(f"Connected to MongoDB Atlas. Using database: {cls.db.name}")
             
     @classmethod
     def close(cls):
